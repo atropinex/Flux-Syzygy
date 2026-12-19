@@ -26,7 +26,7 @@ export class LaunchModel {
     /** The game engine's own editor: the one the user picked, otherwise the exact version the project needs. */
     private async planEngine(request: OpenRequest): Promise<LaunchPlan> {
         const editors = await this.engines.editors();
-        const kind = this.scanner.detectKind(await fs.readdir(request.path).catch(() => [] as string[]));
+        const kind = await this.scanner.detectKindAt(request.path);
 
         let editor: EngineEditor | undefined = request.engine ? editors.find((item) => item.id === request.engine) : undefined;
         if (!editor) {

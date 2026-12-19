@@ -13,6 +13,34 @@
     background: var(--background);
 }
 
+/* The pages stack on top of each other and cross-fade, like the tabs of the flyout. */
+.views {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.985);
+    pointer-events: none;
+    transition: opacity var(--t-fast) var(--ease-soft), transform var(--t-med) var(--ease-out), visibility 0s calc(0.35s * var(--motion));
+}
+
+.view-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+
 .backdrop {
     position: absolute;
     inset: 0;
@@ -36,9 +64,9 @@
     top: 12px;
     bottom: 12px;
     left: 12px;
-    width: 540px;
+    width: 400px;
     height: auto;
-    border-radius: 24px;
+    border-radius: 20px;
     border: 1px solid var(--line);
     box-shadow: 0 28px 80px -16px #000b;
     will-change: transform, opacity;

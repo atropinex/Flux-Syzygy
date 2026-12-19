@@ -17,8 +17,44 @@ export class ScannerModel {
         const entries = await fs.readdir(root).catch(() => null);
         if (!entries) return {kind: "unknown", git: null, languages: [], exists: false};
 
-        const [git, languages] = await Promise.all([this.detectGit(root), this.detectLanguages(root)]);
-        return {kind: this.detectKind(entries), git, languages, exists: true};
+        const [git, languages, kind] = await Promise.all([this.detectGit(root), this.detectLanguages(root), this.detectKindAt(root, entries)]);
+        return {kind, git, languages, exists: true};
+    }
+
+    /**
+     * Like `detectKind`, but also looks inside a few files. Marker files alone miss many Cocos Creator
+     * projects: 3.x has no `.creator` folder unless the project customises something, and 2.x has no
+     * `settings` folder until the editor has saved once (it is usually not committed either).
+     */
+    async detectKindAt(root: string, entries?: string[]): Promise<ProjectKind> {
+        const names = entries ?? await fs.readdir(root).catch(() => [] as string[]);
+        const kind = this.detectKind(names);
+        if (kind !== "unknown" && kind !== "node" && kind !== "dotnet" && kind !== "python" && kind !== "java" && kind !== "go" && kind !== "rust") return kind;
+        return (await this.looksLikeCocos(root, names)) ? "cocos" : kind;
+    }
+
+    private async looksLikeCocos(root: string, names: string[]): Promise<boolean> {
+        const has = (name: string) => names.some((entry) => entry.toLowerCase() === name);
+        const readJson = async (file: string) => {
+            try {
+                return JSON.parse((await fs.readFile(join(root, file), "utf8")).replace(/^\uFEFF/, ""));
+            } catch {
+                return null;
+            }
+        };
+
+        // Creator 3.x: package.json carries a "creator" block with the editor version.
+        if (has("package.json")) {
+            const pkg = await readJson("package.json");
+            if (pkg && typeof pkg === "object" && pkg.creator && typeof pkg.creator === "object") return true;
+        }
+
+        // Creator 2.x: project.json names the engine; creator.d.ts is generated next to it.
+        if (has("project.json")) {
+            const project = await readJson("project.json");
+            if (project && typeof project === "object" && (/cocos/i.test(String(project.engine ?? "")) || has("assets"))) return true;
+        }
+        return has("creator.d.ts") && has("assets");
     }
 
     /** `entries` are the names of the files and folders in the project's root. */

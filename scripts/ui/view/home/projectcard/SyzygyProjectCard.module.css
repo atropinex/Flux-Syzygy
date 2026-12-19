@@ -204,6 +204,9 @@
     }
 }
 
+/* The details sit under the bubble row, always open. */
+.shown .details { padding: 6px 4px 22px; }
+
 /* Each part of the details fades up one after another when the card opens. */
 .reveal {
     opacity: 0;
@@ -211,7 +214,7 @@
     transition: opacity var(--t-fast), transform var(--t-fast);
 }
 
-.selected .reveal {
+.selected .reveal, .shown .reveal {
     opacity: 1;
     transform: none;
     transition: opacity var(--t-med) var(--ease-out) calc(var(--i) * 70ms * var(--motion) + 120ms * var(--motion)),
@@ -248,7 +251,7 @@
     transition: width var(--t-slow) var(--ease-out) calc(var(--i) * 80ms * var(--motion) + 200ms * var(--motion));
 }
 
-.selected .lang-bar span {
+.selected .lang-bar span, .shown .lang-bar span {
     width: var(--w);
 }
 

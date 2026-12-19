@@ -1,6 +1,7 @@
 import {useEffect, useLayoutEffect, useMemo, type RefObject} from "react";
 import type {Group, Project} from "../../../common/CommonInterface";
 import {attachList, playFlip} from "../animation/SyzygyAnimation.Controller";
+import {createStore, useStore} from "../store/SyzygyStore.Controller";
 import {groupStore, useGroupState} from "../group/SyzygyGroup.Controller";
 import {matchesQuery, projectStore, selectProject, useProjectState} from "../project/SyzygyProject.Controller";
 
@@ -59,23 +60,44 @@ export function useSummary(): { projects: number; groups: number; matched: numbe
     return {projects: projects.length, groups: groups.length, matched};
 }
 
+// === The bubble row === //
+
+/** Which group the row is limited to, or null for all projects. */
+const groupFilterStore = createStore<string | null>(null);
+export const useGroupFilter = () => useStore(groupFilterStore);
+export const setGroupFilter = (id: string | null) => groupFilterStore.set(id);
+
+/** The projects shown as bubbles: matching the search and the chosen group, grouped projects first. */
+export function visibleProjects(projects: Project[], groups: Group[], query: string, groupFilter: string | null): Project[] {
+    const open = groups.map((group) => ({...group, collapsed: false})); // groups are chips now, nothing hides inside them
+    const filter = groupFilter && groups.some((group) => group.id === groupFilter) ? groupFilter : null;
+    return buildRows(projects, open, query).flatMap((row) =>
+        row.type === "project" && row.visible && (!filter || row.project.groupId === filter) ? [row.project] : []);
+}
+
+export function useVisibleProjects(): Project[] {
+    const {projects, query} = useProjectState();
+    const {groups} = useGroupState();
+    const filter = useGroupFilter();
+    return useMemo(() => visibleProjects(projects, groups, query, filter), [projects, groups, query, filter]);
+}
+
 // === Keyboard === //
 
 let lastMoveAt = -Infinity;
 
-/** Arrow keys move the selection through the visible projects, at most ~11 times a second when held. */
+/** Arrow keys move the bubble in the middle, at most ~11 times a second when held. */
 export function moveSelection(step: 1 | -1): void {
     const now = performance.now();
     if (now - lastMoveAt < 90) return;
     lastMoveAt = now;
 
     const {projects, query, selectedId} = projectStore.get();
-    const rows = buildRows(projects, groupStore.get().groups, query);
-    const visible = rows.flatMap((row) => (row.type === "project" && row.visible ? [row.project] : []));
+    const visible = visibleProjects(projects, groupStore.get().groups, query, groupFilterStore.get());
     if (visible.length === 0) return;
 
-    const index = visible.findIndex((project) => project.id === selectedId);
-    selectProject(visible[(index + step + visible.length) % visible.length].id);
+    const index = Math.max(0, visible.findIndex((project) => project.id === selectedId));
+    selectProject(visible[Math.max(0, Math.min(visible.length - 1, index + step))].id);
 }
 
 // === Entrance animation === //

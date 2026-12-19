@@ -1,0 +1,41 @@
+.chips {
+    flex: none;
+    display: flex;
+    gap: 8px;
+    padding: 4px 20px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.chip {
+    flex: none;
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--wash);
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.chip:hover { color: var(--text); }
+.active { background: var(--accent); color: var(--on-accent); }
+.count { margin-left: 4px; opacity: 0.65; font-variant-numeric: tabular-nums; }
+
+.input {
+    flex: none;
+    width: 130px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    outline: 0;
+}

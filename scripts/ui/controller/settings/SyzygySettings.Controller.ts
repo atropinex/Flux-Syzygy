@@ -12,21 +12,13 @@ export const settingsStore = createStore<Settings>({
     hideAfterOpen: true
 });
 
-/** Whether the settings drawer is open. */
-const drawerStore = createStore<boolean>(false);
-
 export const useSettings = () => useStore(settingsStore);
-export const useSettingsOpen = () => useStore(drawerStore);
 
 export async function loadSettings(): Promise<Settings> {
     const settings = await window.api.getSettings();
     settingsStore.set(settings);
     return settings;
 }
-
-export const openSettings = () => drawerStore.set(true);
-export const closeSettings = () => drawerStore.set(false);
-export const isSettingsOpen = () => drawerStore.get();
 
 /** Asks the main process to use a new shortcut. It refuses one that is invalid or already taken. */
 export async function changeShortcut(accelerator: string): Promise<ShortcutResult> {

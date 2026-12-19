@@ -6,16 +6,14 @@ import {loadGroups} from "../group/SyzygyGroup.Controller";
 import {moveSelection, setEntranceEnabled} from "../list/SyzygyList.Controller";
 import {hidePanel, initializePanel} from "../panel/SyzygyPanel.Controller";
 import {loadProjects, projectStore, setQuery, useProjectState} from "../project/SyzygyProject.Controller";
-import {closeSettings, isSettingsOpen, loadSettings} from "../settings/SyzygySettings.Controller";
+import {loadSettings} from "../settings/SyzygySettings.Controller";
+import {closeSettings, currentTab, goToTab, isSettingsOpen} from "../tabs/SyzygyTabs.Controller";
 import {applyAccent, initializeTheme} from "../theme/SyzygyTheme.Controller";
 
-const focusSearch = () => document.querySelector<HTMLInputElement>("[data-search]")?.focus();
-
-/** Each time the panel opens, start with a clean slate: no menu or drawer, cursor in the search box. */
+/** Each time the panel opens, start with a clean slate: no menu, back on the Projects tab. */
 function onPanelOpened(): void {
     closeContextMenu();
-    if (isSettingsOpen()) closeSettings();
-    focusSearch();
+    goToTab("projects");
 }
 
 /** Loads everything the page shows. Runs once, before the first render. */
@@ -60,14 +58,17 @@ export function useAppKeyboard(): void {
                 if (isContextMenuOpen()) return; // the menu closes itself
                 if (isSettingsOpen()) return closeSettings();
                 if (inSearch && projectStore.get().query) return setQuery(""); // the first Escape clears the search
+                if (currentTab() === "search") return goToTab("projects");
                 if (inField) return;
                 return hidePanel();
             }
 
-            // The search box has no use for Up and Down, so they keep moving through the list while typing.
-            if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !inField && !isSettingsOpen() && !isContextMenuOpen()) {
+            // Left and Right move the bubbles. Up and Down do too, and keep working while typing in the search box.
+            const sideways = event.key === "ArrowRight" || event.key === "ArrowLeft";
+            const vertical = event.key === "ArrowDown" || event.key === "ArrowUp";
+            if ((vertical ? !inField : sideways && !target.closest("input, select, textarea")) && !isSettingsOpen() && !isContextMenuOpen()) {
                 event.preventDefault();
-                moveSelection(event.key === "ArrowDown" ? 1 : -1);
+                moveSelection(event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1);
             }
         };
 

@@ -1,0 +1,75 @@
+.tabbar {
+    position: relative;
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 9px 0 11px;
+    border: 0;
+    border-radius: 10px 10px 0 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: color var(--t-fast), background-color var(--t-fast);
+}
+
+.tab svg {
+    transition: transform var(--t-med) cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.tab:hover {
+    color: var(--text);
+    background: var(--wash);
+}
+
+.tab-active {
+    color: var(--accent);
+}
+
+.tab-active svg {
+    transform: translateY(-1px) scale(1.12);
+}
+
+/* The line under the open tab slides to the next one. */
+.tab-indicator {
+    position: absolute;
+    left: 12px;
+    bottom: -1px;
+    width: calc((100% - 24px) / 3);
+    height: 2px;
+    padding: 0 24px;
+    transform: translateX(calc(var(--index) * 100%));
+    transition: transform var(--t-med) cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.tab-indicator::after {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+/* Panel mode: the bar slides with the panel. */
+:global(html[data-mode="panel"]) .tabbar {
+    transition: translate var(--t-med) var(--ease-out) calc(var(--motion) * 90ms),
+    opacity var(--t-med) var(--ease-soft) calc(var(--motion) * 90ms);
+}
+
+:global(html[data-mode="panel"][data-closed]) .tabbar {
+    translate: calc(var(--dir) * -32px) 0;
+    opacity: 0;
+    transition-duration: calc(0.3s * var(--motion));
+    transition-delay: 0s;
+}

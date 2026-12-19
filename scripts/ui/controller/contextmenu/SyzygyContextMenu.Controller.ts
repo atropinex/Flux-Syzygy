@@ -4,7 +4,7 @@ import {isEngineKind} from "../../../common/projects/SyzygyContract";
 import {GIT_STYLES} from "../../../common/projects/SyzygyBadgeStyle";
 import {getEditorOptions} from "../editor/SyzygyEditor.Controller";
 import {
-    assignProjectToGroup, createGroup, deleteGroup, groupStore, setAllGroupsCollapsed, startRename, toggleGroup
+    assignProjectToGroup, createGroup, deleteGroup, groupStore, startRename
 } from "../group/SyzygyGroup.Controller";
 import {
     addProject,
@@ -131,17 +131,10 @@ export function buildProjectMenu(project: Project): MenuEntry[] {
 
 export function buildGroupMenu(group: Group): MenuEntry[] {
     const entries: MenuEntry[] = [
-        {label: group.collapsed ? "Expand" : "Minimize", onSelect: () => toggleGroup(group.id)},
         {label: "Rename", onSelect: () => startRename(group.id)},
         "separator",
         {label: "New group", onSelect: () => void createGroup()}
     ];
-    if (groupStore.get().groups.length > 1) {
-        entries.push(
-            {label: "Minimize all groups", onSelect: () => setAllGroupsCollapsed(true)},
-            {label: "Expand all groups", onSelect: () => setAllGroupsCollapsed(false)}
-        );
-    }
     entries.push("separator", {
         label: "Delete group",
         hint: "keeps projects",
@@ -153,18 +146,10 @@ export function buildGroupMenu(group: Group): MenuEntry[] {
 }
 
 export function buildBackgroundMenu(): MenuEntry[] {
-    const entries: MenuEntry[] = [
+    return [
         {label: "Add project…", onSelect: () => void addProject()},
         {label: "New group", onSelect: () => void createGroup()}
     ];
-    if (groupStore.get().groups.length > 0) {
-        entries.push(
-            "separator",
-            {label: "Minimize all groups", onSelect: () => setAllGroupsCollapsed(true)},
-            {label: "Expand all groups", onSelect: () => setAllGroupsCollapsed(false)}
-        );
-    }
-    return entries;
 }
 
 /** Right-click on the list: opens the menu for whatever is under the pointer. */

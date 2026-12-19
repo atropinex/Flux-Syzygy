@@ -4,6 +4,7 @@ import {TRAY_ICON} from "../../icons/TrayIcon";
 import type {PanelEvent, PanelSide, WindowStyle} from "../SyzygyContract";
 import {
     PANEL_CLOSE_TIMEOUT_MS,
+    PANEL_WINDOW_HEIGHT,
     PANEL_WINDOW_WIDTH,
     REGULAR_WINDOW,
     TOGGLE_COOLDOWN_MS,
@@ -52,7 +53,7 @@ export class SyzygyPanelController {
         const window = new BrowserWindow({
             ...(isPanel
                 ? {
-                    width: PANEL_WINDOW_WIDTH, height: 800, frame: false, transparent: true, hasShadow: false,
+                    width: PANEL_WINDOW_WIDTH, height: PANEL_WINDOW_HEIGHT, frame: false, transparent: true, hasShadow: false,
                     resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
                     skipTaskbar: true, alwaysOnTop: true, backgroundColor: "#00000000"
                 }
@@ -207,7 +208,9 @@ export class SyzygyPanelController {
     private place(display: Display): void {
         const {x, y, width, height} = display.workArea;
         const left = this.options.side === "right" ? x + width - PANEL_WINDOW_WIDTH : x;
-        this.window?.setBounds({x: left, y, width: PANEL_WINDOW_WIDTH, height});
+        // Compact like a flyout: it sits against the bottom corner and only gets shorter on a short screen.
+        const tall = Math.min(PANEL_WINDOW_HEIGHT, height);
+        this.window?.setBounds({x: left, y: y + height - tall, width: PANEL_WINDOW_WIDTH, height: tall});
     }
 
     private finishHide(): void {

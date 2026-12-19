@@ -1,9 +1,10 @@
 import type {ProjectKind} from "./SyzygyContract";
 
 // === Window === //
-/** Window width in panel mode: the panel (540px) plus gutters for its shadow (12px at the screen edge, 28px on the other side). */
-export const PANEL_WINDOW_WIDTH = 580;
-export const REGULAR_WINDOW = {width: 1100, height: 760, minWidth: 760, minHeight: 520} as const;
+/** Window size in panel mode: the panel (400 x 680) plus gutters for its shadow (12px at the screen edge, 28px on the other side). */
+export const PANEL_WINDOW_WIDTH = 440;
+export const PANEL_WINDOW_HEIGHT = 704;
+export const REGULAR_WINDOW = {width: 440, height: 720, minWidth: 380, minHeight: 520} as const;
 export const WINDOW_BACKGROUND = "#0d0b14";
 
 // === Guards against repeated actions === //
@@ -28,7 +29,8 @@ export const MAX_FILES_SCANNED = 4000; // keeps huge projects from freezing the 
 export const IGNORED_DIRS: ReadonlySet<string> = new Set([
     ".git", "node_modules", "dist", "build", "out", "target", "bin", "obj",
     "Library", "Temp", "Logs", "Intermediate", "Binaries", "Saved", "DerivedDataCache",
-    ".venv", "venv", "__pycache__", ".idea", ".vs"
+    ".venv", "venv", "__pycache__", ".idea", ".vs",
+    "library", "temp", "local" // Cocos Creator's generated folders (Unity's and Unreal's are capitalised above)
 ]);
 
 export const EXTENSION_TO_LANGUAGE: Readonly<Record<string, string>> = {
@@ -59,8 +61,9 @@ export const KIND_MARKERS: ReadonlyArray<{
 }> = [
     {kind: "unity", all: ["ProjectSettings", "Assets"]},
     {kind: "unreal", endsWith: [".uproject"]},
-    {kind: "cocos", names: [".creator"]},                       // Cocos Creator 3.x
-    {kind: "cocos", all: ["project.json", "assets", "settings"]}, // Cocos Creator 2.x
+    {kind: "cocos", names: [".creator"]},                         // Cocos Creator 3.x
+    {kind: "cocos", all: ["project.json", "assets"]},             // Cocos Creator 2.x (`settings` only exists after the first save)
+    {kind: "cocos", all: ["package.json", "assets", "settings"]}, // Cocos Creator 3.x without .creator; refined by reading package.json
     {kind: "godot", names: ["project.godot"]},
     {kind: "dotnet", endsWith: [".sln", ".csproj"]},
     {kind: "rust", names: ["Cargo.toml"]},

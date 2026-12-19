@@ -2,10 +2,20 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 20px 28px 12px;
+    min-height: 72px;
+    padding: 14px 28px 6px;
+}
+
+.navbar button {
+    flex: none;
+    height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+    white-space: nowrap;
 }
 
 .brand {
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -14,12 +24,13 @@
 
 .brand-name {
     margin: 0;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: 0.01em;
 }
 
 .brand-count {
+    white-space: nowrap;
     margin: 1px 0 0;
     font-size: 12px;
     color: var(--muted);
@@ -55,10 +66,10 @@
 }
 
 .search {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 10px;
-    width: 280px;
     padding: 0 16px;
     height: 40px;
     border-radius: 999px;
@@ -69,7 +80,6 @@
 }
 
 .search:focus-within {
-    width: 340px;
     border-color: var(--accent);
     color: var(--text);
 }
@@ -88,43 +98,7 @@
     color: var(--muted);
 }
 
-@media (max-width: 900px) {
-    .search {
-        width: 200px;
-    }
-
-    .search:focus-within {
-        width: 240px;
-    }
-}
-
-/* === Panel mode: the bar slides with the panel, and the search gets its own row === */
+/* === Panel mode: tighter padding === */
 :global(html[data-mode="panel"]) .navbar {
-    flex-wrap: wrap;
-    row-gap: 12px;
-    padding: 18px 20px 6px;
-    transition: translate var(--t-med) var(--ease-out) calc(var(--motion) * 90ms),
-    opacity var(--t-med) var(--ease-soft) calc(var(--motion) * 90ms);
-}
-
-:global(html[data-mode="panel"]) .brand {
-    flex: 1 1 auto;
-}
-
-:global(html[data-mode="panel"]) .search,
-:global(html[data-mode="panel"]) .search:focus-within {
-    order: 5;
-    flex: 1 1 100%;
-    width: auto;
-}
-
-:global(html[data-mode="panel"][data-closed]) .navbar {
-    translate: -32px 0;
-    opacity: 0;
-    transition-duration: calc(0.3s * var(--motion));
-    transition-delay: 0s;
-}
-
-:global(html[data-mode="panel"][data-side="right"][data-closed]) .navbar {
-    translate: 32px 0;
+    padding: 12px 20px 4px;
 }
